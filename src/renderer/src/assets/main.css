@@ -13,17 +13,21 @@ body {
 /* Fond radial : lumière verte centrée EN HAUT de l'écran qui s'estompe vers le
    fond sombre en bas (copié du mobile : RadialBackground). */
 .radial-bg {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
   background: radial-gradient(
     ellipse 90% 70% at 50% -5%,
     var(--radial-center) 0%,
     var(--radial-mid) 50%,
     var(--radial-edge) 100%
   );
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
 }
 
 #root {
@@ -125,10 +129,6 @@ nav a {
   border-radius: var(--radius-sm);
 }
 
-.course-create-btn:hover {
-  transform: scale(1.02);
-}
-
 /* Champ de recherche de cours */
 .course-search {
   width: 100%;
@@ -220,13 +220,13 @@ nav a {
   transform: rotate(180deg);
 }
 
-/* État vide de la liste */
+/* Empty state of the list */
 .course-empty {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-only);
   font-weight: 700;
   color: var(--ev-c-text-2);
 }

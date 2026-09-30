@@ -14,7 +14,7 @@ function Home(): React.JSX.Element {
   }, [navigate])
 
   return (
-    <div className="radial-bg">
+    <div className="radial-bg page">
       <div className="home-center">
         <button className="btn btn--text home-start-btn" onClick={() => navigate('/session')}>
           Questions !

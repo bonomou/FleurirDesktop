@@ -132,7 +132,7 @@
 }
 
 /* ==========================================================================
-   Ombres
+   Shadows
    ========================================================================== */
 
 :root {
@@ -165,7 +165,7 @@
 }
 
 /* ==========================================================================
-   Espacements
+   Spacing
    ========================================================================== */
   
 :root {
@@ -178,7 +178,7 @@
 }
 
 /* ==========================================================================
-   Bouttons
+   Buttons
    ========================================================================== */
   
 .btn { 
@@ -195,11 +195,7 @@
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
-.btn:hover {
-  transform: scale(1.05);
-}
-
-/* Filled button - action principal (fond coloré) */
+/* Filled button - primary button (colored background) */
 
 .btn--filled {
   background-color: var(--md-sys-color-primary);
@@ -207,10 +203,10 @@
 }
 
 .btn--filled:hover {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary), var(--md-sys-color-on-primary) 8%);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary), var(--md-sys-color-on-primary));
 }
 
-/* Outlined - action secondaire */
+/* Outlined - secondary button */
 
 .btn--outlined {
   background-color: transparent;
@@ -222,7 +218,7 @@
   background-color: var(--surface-hover);
 }
 
-/* Text - action discrète */
+/* Text - tertiary button */
 
 .btn--text {
   background-color: transparent;
@@ -233,7 +229,7 @@
   background-color: var(--surface-hover);
 }
 
-/* Danger - action destructrice */
+/* Danger - warning button */
 
 .btn--danger {
   background-color: var(--md-sys-color-error);
