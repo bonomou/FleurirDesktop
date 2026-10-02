@@ -29,21 +29,23 @@ function CourseCard({
       <div className="course-top">
         <span className="course-name">{name}</span>
         <div className="course-actions">
-          <button className="btn btn--icon btn--text" onClick={onAdd}>
+          <button type="button" className="btn btn--icon course-actions-button" onClick={onAdd}>
             <Plus size={16} />
           </button>
           <button
-            className={inList ? 'course-action-add-to-list' : ''}
+            type="button"
+            className={inList ? 'course-action-add-to-list' : 'btn btn--icon course-actions-button'}
             title={inList ? 'Remove from list' : 'Add to list'}
             onClick={onAddToList}
           >
             <Heart size={16} />
           </button>
-          <button type="button">
+          <button type="button" className="btn btn--icon course-actions-button">
             <Pencil size={16} />
           </button>
           <button
             onClick={onDelete}
+            className="btn btn--icon course-actions-button"
             disabled={questionCount > 0}
             title={
               questionCount > 0
@@ -53,7 +55,10 @@ function CourseCard({
           >
             <Trash2 size={16} />
           </button>
-          <button onClick={() => setExpanded(!expanded)}>
+          <button
+            className="btn btn--icon course-actions-button"
+            onClick={() => setExpanded(!expanded)}
+          >
             <ChevronDown size={16} className={expanded ? 'rotated' : ''} />
           </button>
         </div>

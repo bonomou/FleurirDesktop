@@ -87,6 +87,8 @@ function Session(): React.JSX.Element {
     ? courses.find((course) => course.id === question.courseId)?.name
     : undefined
 
+  const revealed = visible >= sentences.length
+
   return (
     <div className="radial-bg session-page" data-testid="session-root">
       <SessionHeader
@@ -125,10 +127,8 @@ function Session(): React.JSX.Element {
           <QuestionCardContainer>
             <QuestionCard sentences={sentences} visible={visible} />
           </QuestionCardContainer>
-          {/* Le panneau de réponse n'apparaît qu'une fois la question
-              entièrement révélée (comme sur le mobile) : rien tant qu'il reste
-              des phrases à dévoiler. */}
-          {visible >= sentences.length && (
+          {/* The answerPanel is rendered from the beginning to set the right place*/}
+          <div className={revealed ? 'answer-slot' : 'answer-slot is-hidden'}>
             <AnswerPanel
               question={question}
               sessionKey={sessionKey}
@@ -136,7 +136,7 @@ function Session(): React.JSX.Element {
               onAnswer={handleAnswer}
               inputRef={inputRef}
             />
-          )}
+          </div>
         </div>
       )}
 

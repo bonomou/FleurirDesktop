@@ -79,7 +79,7 @@
 
   /* Texte sur background */
   --text-bg: var(--green-95);
-  --text-bg-strong: var(--orange-50);
+  --text-bg-strong: var(--green-100);
 
   /* Gradient radial de la page session + accueil (copié du mobile) */
   --radial-center: #12503a;
@@ -175,6 +175,7 @@
   --spacing-4: 16px;
   --spacing-5: 20px;
   --spacing-6: 24px;
+  --spacing-9: 36px;
 }
 
 /* ==========================================================================

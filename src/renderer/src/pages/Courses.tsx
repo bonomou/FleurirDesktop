@@ -27,7 +27,7 @@ function Courses(): React.JSX.Element {
   // search : text written in the input
   const [search, setSearch] = useState('')
 
-  // creating : trye when "New card" is open
+  // creating : true when "New card" is open
   const [creating, setCreating] = useState(false)
 
   // searchRef : focus, keyboard navigation
@@ -77,7 +77,7 @@ function Courses(): React.JSX.Element {
   Each card is moved from its original position (Invert)
   To its final position (Play) 
   */
-  
+
   // Get the "top" of every child elements from the list (First)
   const measureTops = (): number[] =>
     Array.from(listRef.current?.children ?? []).map(
@@ -85,7 +85,7 @@ function Courses(): React.JSX.Element {
     )
 
   /* Animate every card from its original position to its new position
-  */
+   */
   const playFlip = (first: number[], oldIndex: (i: number) => number): void => {
     Array.from(listRef.current?.children ?? []).forEach((el, i) => {
       const card = el as HTMLElement
@@ -207,7 +207,14 @@ function Courses(): React.JSX.Element {
   Wrap-around
   */
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (creating || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
+    if (
+      creating ||
+      (event.key !== 'ArrowDown' &&
+        event.key !== 'ArrowUp' &&
+        event.key !== 'ArrowRight' &&
+        event.key !== 'ArrowLeft')
+    )
+      return
     event.preventDefault()
 
     const targets = [

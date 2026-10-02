@@ -83,6 +83,11 @@ nav a {
    ========================================================================== */
 
 .session-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
   padding: var(--spacing-3) var(--spacing-5);
   overflow: hidden;
 }
@@ -144,27 +149,34 @@ nav a {
   border-color: var(--ev-c-text-1);
 }
 
-/* Carte de cours */
+/* Course card */
 .course-card {
   display: flex;
   flex-direction: column;
-  background-color: var(--color-background-soft);
-  border: 1px solid var(--ev-c-gray-1);
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
   border-radius: var(--radius-md);
   padding: var(--spacing-3) var(--spacing-5);
   margin-bottom: var(--spacing-2);
-  width: 100%;
+  margin-left: var(--spacing-3);
+  width: 98%;
   cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  --actions-ink: var(--md-sys-color-on-surface)
 }
 
 .course-card:hover {
-  border-color: var(--ev-c-white-soft);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface), var(--md-sys-color-primary));
+  color: var(--text-bg-strong);
+  transform: scale(1.01);
+  --actions-ink: var(--text-bg-strong);
 }
 
 .course-card:focus {
-  outline: 2px solid var(--ev-c-white);
-  outline-offset: -2px;
-  border-color: var(--ev-c-white);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  --actions-ink: var(--md-sys-color-on-primary);
 }
 
 /* Ligne supérieure de la carte (nom + actions) */
@@ -179,7 +191,6 @@ nav a {
   padding-top: var(--spacing-2);
   border-top: 1px solid var(--ev-c-gray-1);
   font-size: var(--font-size-base);
-  color: var(--ev-c-text-2);
 }
 
 /* Boutons d'action de la carte (ex. chevron d'ouverture) */
@@ -188,19 +199,17 @@ nav a {
   gap: var(--spacing-2);
 }
 
-.course-actions button {
-  appearance: none;
-  color: var(--ev-c-gray-1);
+.course-actions-button {
+  background-color: transparent;
+  color: var(--actions-ink);
   transition:
     background-color 150ms,
     color 150ms,
     transform 150ms;
-  background: none;
 }
 
-.course-actions button:hover {
-  color: var(--ev-c-text-1);
-  background-color: var(--ev-c-gray-3);
+.course-actions-button:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-surface), var(--text-bg));
   transform: scale(1.2);
 }
 
@@ -635,7 +644,7 @@ nav a {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-3);
+  gap: var(--spacing-5);
   padding: var(--spacing-2) var(--spacing-4);
   background-color: transparent;
   border: none;
@@ -925,8 +934,6 @@ nav a {
   display: flex;
   flex-direction: row;
   justify-content: space-evenly;
-  margin-top: auto;
-  padding-bottom: var(--spacing-6);
 }
 
 .answer-panel button {
@@ -954,6 +961,24 @@ nav a {
 .answer-panel button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.answer-slot {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 0s;
+}
+
+.answer-slot.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
 }
 
 /* Variante Choix multiples : un bouton par option, empilés verticalement et
@@ -1198,6 +1223,7 @@ nav a {
   flex: 1;
   display: flex;
   flex-direction: column;
+  padding-top: var(--spacing-9);
   gap: var(--spacing-5);
 }
 
