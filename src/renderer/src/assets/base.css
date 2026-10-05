@@ -250,6 +250,11 @@
 .btn--icon:hover {
   transform: none;
 }
+
+.btn--unactived {
+  opacity: 0.3;
+  pointer-events: none;
+}
    
 /* ==========================================================================
    Ancien système conservé, remappé sur les rôles M3 (rétrocompatibilité)

@@ -158,7 +158,7 @@ nav {
   width: 98%;
   cursor: pointer;
   outline: none;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 150ms ease, transform 150ms ease;
   --actions-ink: var(--md-sys-color-on-surface)
 }
 
@@ -209,15 +209,10 @@ nav {
   transform: scale(1.2);
 }
 
-.course-actions svg {
-  transition: transform 200ms ease-in-out;
-}
-
-.course-actions .course-action-add-to-list,
-.course-actions .course-action-add-to-list:hover {
+.course-in-list {
   color: var(--color-danger)
 }
-.course-action-add-to-list svg {
+.course-in-list svg {
   fill: currentColor;
 }
 

@@ -34,7 +34,11 @@ function CourseCard({
           </button>
           <button
             type="button"
-            className={inList ? 'course-action-add-to-list' : 'btn btn--icon course-actions-button'}
+            className={
+              inList
+                ? 'btn btn--icon course-actions-button course-in-list'
+                : 'btn btn--icon course-actions-button'
+            }
             title={inList ? 'Remove from list' : 'Add to list'}
             onClick={onAddToList}
           >
@@ -45,7 +49,11 @@ function CourseCard({
           </button>
           <button
             onClick={onDelete}
-            className="btn btn--icon course-actions-button"
+            className={
+              questionCount > 0
+                ? 'btn btn--icon course-actions-button btn--unactived'
+                : 'btn btn--icon course-actions-button'
+            }
             disabled={questionCount > 0}
             title={
               questionCount > 0
