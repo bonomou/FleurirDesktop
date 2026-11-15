@@ -3,7 +3,7 @@ import { existsSync } from 'fs'
 import { join } from 'path'
 import net from 'node:net'
 
-const DEFAULT_SERVER_PATH = '/home/bonomou/Code/FleurirServer'
+const DEFAULT_SERVER_PATH = '/home/bonomou/Code/Fleurir/Server'
 const DEFAULT_SERVER_PORT = 8082
 const START_TIMEOUT_MS = 15_000
 

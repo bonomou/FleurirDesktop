@@ -1,10 +1,10 @@
 import { Info, Flag, Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
 /**
- * En-tête de session : barre de progression verte (remplie selon
- * answeredCount/goal) + boutons d'action (Détails, Flag, Modifier, Supprimer).
- * À l'image du mobile, aucun compteur numérique : uniquement la barre de
- * progression et les boutons d'action.
+ * Session header : green progress bar
+ * Filled according to answeredCount/goal + action buttons (Details, Flag, Edit, Delete).
+ * When the progress bar is hovered, it shows the number of answered questions and the daily goal on the left.
  */
 function SessionHeader({
   answeredCount,
@@ -12,7 +12,8 @@ function SessionHeader({
   flagged,
   onDetails,
   onFlag,
-  onDelete
+  onDelete,
+  onEdit
 }: {
   answeredCount: number
   dailyQuestionGoal: number
@@ -20,13 +21,33 @@ function SessionHeader({
   onDetails: () => void
   onFlag: () => void
   onDelete: () => void
+  onEdit: () => void
 }): React.JSX.Element {
+  const [progressBarHovered, setProgressBarHovered] = useState(false)
+
   const percent =
     dailyQuestionGoal > 0 ? Math.min(100, Math.round((answeredCount / dailyQuestionGoal) * 100)) : 0
 
+  const questionGoaledReached = answeredCount > dailyQuestionGoal
+
+  const showProgressBarLabel = questionGoaledReached || progressBarHovered
+
+  const progressBarLabel = questionGoaledReached
+    ? `${answeredCount}`
+    : `${answeredCount} / ${dailyQuestionGoal}`
+
   return (
     <div className="session-header">
-      <div className="session-progress">
+      <div
+        className={showProgressBarLabel ? 'session-header-label' : 'session-header-label hidden'}
+      >
+        {progressBarLabel}
+      </div>
+      <div
+        className="session-progress"
+        onMouseEnter={() => setProgressBarHovered(true)}
+        onMouseLeave={() => setProgressBarHovered(false)}
+      >
         <div
           className="session-progress-fill"
           style={{ width: `${percent}%` }}
@@ -48,14 +69,19 @@ function SessionHeader({
         </button>
         <button
           type="button"
-          className={`btn btn--icon btn--text${flagged ? ' session-action-flagged' : ''}`}
+          className={`btn btn--icon btn--text`}
           title={flagged ? 'Démarquer' : 'Marquer'}
           aria-pressed={flagged}
           onClick={onFlag}
         >
           <Flag size={18} fill={flagged ? 'currentColor' : 'none'} />
         </button>
-        <button type="button" className="btn btn--icon btn--text" title="Modifier" disabled>
+        <button
+          type="button"
+          className="btn btn--icon btn--text"
+          title="Modifier"
+          onClick={onEdit}
+        >
           <Pencil size={18} />
         </button>
         <button

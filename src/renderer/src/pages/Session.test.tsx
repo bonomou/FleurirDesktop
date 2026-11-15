@@ -50,6 +50,7 @@ function mockSession(overrides: Partial<ReturnType<typeof useQuestion>> = {}): v
     reload: vi.fn(),
     loadNext: vi.fn(),
     setFlag: vi.fn(),
+    patchQuestion: vi.fn(),
     deleteQuestion: vi.fn(),
     ...overrides
   })

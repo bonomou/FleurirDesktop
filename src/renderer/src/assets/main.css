@@ -34,6 +34,17 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% -5%,
+    var(--radial-center) 0%,
+    var(--radial-mid) 50%,
+    var(--radial-edge) 100%
+  );
+  background-attachment: fixed;
+}
+
+.radial-bg {
+  background: transparent; /* les pages ne refont plus leur propre gradient */
 }
 
 nav {
@@ -44,10 +55,15 @@ nav {
   border-bottom: 1px solid var(--md-sys-color-outline);
 }
 
+.nav-link {
+  padding: var(--spacing-1) var(--spacing-1);
+}
+
 .shortcut {
   font-size: var(--font-size-sm);
   color: var(--md-sys-color-on-surface);
   opacity: 0.5;
+  text-decoration-line: none;
 }
 
 .app-layout {
@@ -145,7 +161,8 @@ nav {
   border-color: var(--ev-c-text-1);
 }
 
-/* Course card */
+/* ---------- Course card ---------- */
+
 .course-card {
   display: flex;
   flex-direction: column;
@@ -163,7 +180,7 @@ nav {
 }
 
 .course-card:hover {
-  background-color: color-mix(in srgb, var(--md-sys-color-surface), var(--md-sys-color-primary));
+  background-color: color-mix(in srgb, var(--md-sys-color-surface), var(--md-sys-color-secondary));
   color: var(--text-bg-strong);
   transform: scale(1.01);
   --actions-ink: var(--text-bg-strong);
@@ -175,24 +192,46 @@ nav {
   --actions-ink: var(--md-sys-color-on-primary);
 }
 
+.card-primary-label {
+  font-size: var(--font-size-lg);
+}
+
 /* Ligne supérieure de la carte (nom + actions) */
 .course-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+.course-top .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.course-top .card-primary-label {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--spacing-2) var(--spacing-3);
+  line-height: 1.6;
+  font-size: var(--font-size-lg);
 }
 
 .course-details {
   margin-top: var(--spacing-2);
   padding-top: var(--spacing-2);
-  border-top: 1px solid var(--ev-c-gray-1);
+  border-top: 1px solid var(--md-sys-color-outline);
+  color: var(--actions-ink);
   font-size: var(--font-size-base);
 }
 
 /* Boutons d'action de la carte (ex. chevron d'ouverture) */
+
 .course-actions {
   display: flex;
   gap: var(--spacing-2);
+  flex-shrink: 0;
 }
 
 .course-actions-button {
@@ -216,8 +255,14 @@ nav {
   fill: currentColor;
 }
 
+.course-actions-button svg {
+  transition: transform 150ms;
+}
+
 .rotated {
   transform: rotate(180deg);
+  transform-origin: center;
+  transform-box: fill-box;
 }
 
 /* Empty state of the list */
@@ -256,9 +301,17 @@ nav {
   }
 }
 
+/* ---------- New Course Card ---------- */
+
 .new-course-card {
-  border-color: var(--ev-c-white-mute);
   animation: bounce-in 500ms;
+  --input-ink: var(--md-sys-color-on-surface);
+  --input-ink-placeholder: var(--md-sys-color-on-surface-variant);
+}
+
+.new-course-card:hover {
+  --input-ink: var(--text-bg-strong);
+  --input-ink-placeholder: var(--text-bg);
 }
 
 /* Champ d'édition du nom de cours, en ligne dans la carte */
@@ -267,15 +320,17 @@ nav {
   background: none;
   border: none;
   outline: none;
-  color: var(--ev-c-text-1);
+  color: var(--input-ink);
   font-size: var(--font-size-md);
-  font-family: inherit;
   padding: var(--spacing-1) 0;
 }
 
-/* ==========================================================================
-   Page Nouvelle question
-   ========================================================================== */
+.new-course-input::placeholder {
+  color: var(--input-ink-placeholder);
+  opacity: 0.8;
+}
+
+/* ---------- New Question Page ---------- */
 
 .new-question-page {
   flex: 1;
@@ -287,38 +342,22 @@ nav {
   padding: var(--spacing-5);
 }
 
+.new-question-page .input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .new-question-page label {
   color: var(--ev-c-text-1);
   font-size: var(--font-size-lg);
 }
 
-/* Champs : base commune */
-.new-question-page input,
-.new-question-page textarea {
-  width: 100%;
-  padding: var(--spacing-2) var(--spacing-3);
-  border: 1px solid var(--ev-c-gray-1);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-background-soft);
-  color: var(--ev-c-text-1);
-  font-size: var(--font-size-lg);
-  font-family: inherit;
-  outline: none;
-}
-
-.new-question-page input:focus,
-.new-question-page textarea:focus {
-  border-color: var(--ev-c-text-1);
-}
-
-/* Combobox Cours : le champ input garde la base commune, le wrapper positionne
-   la liste déroulante en absolu sous le champ. */
-.course-combobox {
+.combobox {
   position: relative;
 }
 
 /* Liste déroulante : fond de l'app, ombre portée, même rayon que les champs. */
-.course-listbox {
+.listbox {
   position: absolute;
   z-index: 10;
   top: calc(100% + 4px);
@@ -329,44 +368,85 @@ nav {
   margin: 0;
   padding: var(--spacing-1);
   list-style: none;
-  border: 1px solid var(--ev-c-gray-1);
-  border-radius: var(--radius-sm);
-  background-color: var(--ev-c-black-soft);
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--radius-md);
+  background-color: var(--radial-edge);
   box-shadow: 0 8px 24px var(--shadow-lg);
 }
 
-.course-listbox li {
+.listbox li {
   padding: var(--spacing-2);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  color: var(--ev-c-text-1);
+  color: var(--text-bg);
 }
 
-.course-listbox li:hover,
-.course-listbox li.active {
-  background-color: var(--ev-c-gray-1);
+.listbox li:hover {
+  background-color: var(--radial-mid);
+  color: var(--text-bg-strong)
 }
 
-.course-listbox li.selected {
-  background-color: var(--ev-c-white-soft);
-  color: var(--ev-c-black);
+.listbox li.active {
+  background-color: var(--radial-center);
+  color: var(--text-bg-strong)
 }
 
-.course-listbox::-webkit-scrollbar {
+
+.listbox::-webkit-scrollbar {
   width: 8px;
 }
 
-.course-listbox::-webkit-scrollbar-track {
+.listbox::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.course-listbox::-webkit-scrollbar-thumb {
+.listbox::-webkit-scrollbar-thumb {
   background-color: var(--md-sys-color-outline);
   border-radius: var(--radius-sm);
 }
 
-.course-listbox::-webkit-scrollbar-thumb:hover {
+.listbox::-webkit-scrollbar-thumb:hover {
   background-color: var(--md-sys-color-on-surface);
+}
+
+.type-listbox {
+  font-size: var(--font-size-sm);
+}
+
+.type-truefalse {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.listbox li.type-truefalse {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  opacity: 0.7;
+}
+
+.listbox li.type-truefalse:hover,
+.listbox li.type-truefalse.active,
+.listbox li.type-truefalse.selected {
+  opacity: 1;
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: var(--spacing-2);
+}
+
+.type-grid > :nth-child(1) { grid-column: 2; grid-row: 1; }
+.type-grid > :nth-child(2) { grid-column: 1; grid-row: 1; }
+.type-grid > :nth-child(3) { grid-column: 1; grid-row: 2; }
+.type-grid > :nth-child(4) { grid-column: 3; grid-row: 1; }
+.type-grid > :nth-child(5) { grid-column: 3; grid-row: 2; }
+
+.type-grid .col-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Textarea : redimensionnable, hauteur minimale de 3 lignes */
@@ -419,6 +499,12 @@ nav {
    display $$..$$ reste un bloc centré, avec des marges réduites. */
 .latex-segment {
   display: inline-block;
+}
+
+.latex-segment.latex-block {
+  display: block;
+  text-align: center;
+  margin: 0.5em 0;
 }
 
 .latex-segment .katex-display {
@@ -527,44 +613,6 @@ nav {
   background-color: var(--color-danger-soft);
 }
 
-.question-types button {
-  flex: 1;
-  padding: var(--spacing-2) var(--spacing-3);
-  border: 1px solid var(--ev-c-gray-1);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-background-soft);
-  color: var(--ev-c-text-1);
-  cursor: pointer;
-}
-
-.question-types button:hover {
-  border-color: var(--ev-c-white-soft);
-}
-
-.question-types button.selected {
-  border-color: var(--ev-c-text-1);
-  background-color: var(--ev-c-white-soft);
-  color: var(--ev-c-black);
-}
-
-/* Vrai/Faux : fond clair permanent */
-.question-types button.primary {
-  border-color: var(--ev-c-white-soft);
-  background-color: var(--ev-c-white-soft);
-  color: var(--ev-c-black);
-}
-
-/* Vrai/Faux non choisi alors qu'un autre type est actif : blanc encore plus doux */
-.question-types button.primary.soft {
-  background-color: var(--ev-c-white-mute);
-  border-color: var(--ev-c-white-mute);
-}
-
-.question-types button.primary.selected {
-  background-color: var(--ev-c-white-mute);
-  border-color: var(--ev-c-white);
-}
-
 /* Animation shake sur le champ fautif (point 3), redéclenchée à chaque
    soumission échouée grâce à la key React qui remonte le champ. */
 .shake {
@@ -641,13 +689,32 @@ nav {
   border: none;
 }
 
+.session-header-label {
+  font-size: var(--font-size-md);
+  color: var(--text-bg-strong);
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.session-header-label.hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease 1s, visibility 0s 1.4s;
+}
+
 .session-progress {
   flex: 0 1 320px;
   height: var(--spacing-2);
   background-color: var(--ev-c-gray-1);
   border: 2px solid var(--md-sys-color-outline);
   border-radius: var(--radius-sm);
-  overflow: hidden;
+  position: relative;
+}
+
+.session-progress::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--spacing-5));
 }
 
 .session-progress-fill {
@@ -692,14 +759,6 @@ nav {
   display: flex;
   gap: var(--spacing-1);
   margin-left: 8px;
-}
-
-.session-action-flagged {
-  color: var(--color-marked)
-}
-
-.session-action-flagged:hover {
-  background-color: var(--color-danger-soft);
 }
 
 .session-action-delete {
@@ -853,6 +912,82 @@ nav {
   gap: var(--spacing-3);
   margin-top: 8px;
   width: 100%;
+}
+
+/* Generic feedback screen (success / error / info) */
+.feedback-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: var(--spacing-5);
+  background: transparent;
+  z-index: 150;
+}
+
+.feedback-message {
+  font-size: var(--font-size-only);
+  font-weight: 700;
+  margin: 0;
+  text-align: center;
+}
+
+.feedback-message.feedback-success { color: var(--progress-fill, #4caf50); }
+.feedback-message.feedback-error   { color: #ff6b6b; }
+.feedback-message.feedback-info    { color: var(--md-sys-color-primary); }
+
+.feedback-screen.fade-in  { animation: fade-in 500ms; }
+.feedback-screen.fade-out { animation: fade-out 400ms ease-in forwards; }
+
+/* Edit question dialog */
+.edit-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-6);
+  z-index: 200;
+}
+
+.edit-dialog {
+  border-radius: var(--radius-md);
+  width: 90vw;
+  height: 90vh;
+  max-width: 1200px;
+  max-height: 95vh;
+  overflow: auto;
+  padding: var(--spacing-5);
+  transition: opacity 300ms ease, transform 300ms ease;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.edit-dialog.closing {
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+}
+
+.edit-success-message {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--progress-fill, #4caf50);
+  text-align: center;
+  margin: 0;
+}
+
+
+.edit-dialog.radial-bg {
+  background: radial-gradient(
+    ellipse 90% 70% at 50% -5%,
+    color-mix(in srgb, var(--radial-center), var(--md-sys-color-surface) 50%) 0%,
+    color-mix(in srgb, var(--radial-mid), var(--md-sys-color-surface) 50%) 50%,
+    color-mix(in srgb, var(--radial-edge), var(--md-sys-color-surface) 50%) 100%
+  );
 }
 
 .delete-cancel {

@@ -14,79 +14,110 @@ import AnswerPanel from '@renderer/components/question/AnswerPanel'
 import TransitionScreen from '@renderer/components/question/TransitionScreen'
 import DetailsMenu, { DetailRow } from '@renderer/components/question/DetailsMenu'
 import DeleteConfirmModal from '@renderer/components/question/DeleteConfirmModal'
+import EditQuestionModal from '@renderer/components/question/EditQuestionModal'
+import FeedbackScreen from '@renderer/components/question/FeedbackScreen'
+
 
 function Session(): React.JSX.Element {
-  const { question, sessionKey, stats, loading, error, reload, loadNext, setFlag, deleteQuestion } =
+  /* ---------- States and references ---------- */
+  /* Constants :
+   * question : current question, null if none available
+   * sessionKey : unique key for the current question, used to reset animations
+   * stats : statistics about the session (answeredCount, dailyQuestionGoal)
+   * loading : true if the question is being loaded
+   * error : error message if loading failed
+   * reload : function to reload the question
+   * loadNext : function to load the next question
+   * setFlag : function to flag/unflag the current question
+   * deleteQuestion : function to delete the current question
+   */
+  const { question, sessionKey, stats, loading, error, reload, loadNext, setFlag, patchQuestion, deleteQuestion } =
     useQuestion()
 
+  // Courses : loaded from the server
   const [courses, setCourses] = useState<Course[]>([])
+
+  // Transition : null if no transition, otherwise contains the verdict of the previous question and its history
   const [transition, setTransition] = useState<{
     correct: boolean
     history: string
   } | null>(null)
+
+  // states of the current page
   const [lastCorrect, setLastCorrect] = useState<boolean | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [editQuestionOpen, setEditQuestionOpen] = useState(false)
+  const [editMessageOpen, setEditMessageOpen] = useState(false)
 
+  /* ---------- Effects ---------- */
   useEffect(() => {
     getCourses()
       .then(setCourses)
       .catch(() => setCourses([]))
   }, [])
 
+  // sentences : array of sentences of the current question, empty if no question
   const sentences = question ? splitSentences(question.question) : []
 
+  // ref to the input of the answer panel, used to focus it when the sentences are revealed
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // focusAnswerInput : function to focus the input of the answer panel, used in useSentenceReveal
   const focusAnswerInput = useCallback((): void => {
     inputRef.current?.focus()
   }, [])
+
+  // visible : number of sentences currently revealed, used to animate the sentences
   const visible = useSentenceReveal(sessionKey, sentences.length, focusAnswerInput)
+
+  // useAnswer : hook to manage the answer of the current question, used to disable the answer panel when an answer is selected
   const { selectedAnswer, answerQuestion } = useAnswer(sessionKey)
 
+  // handleAnswer : function to handle the answer of the current question, used in the answer panel
   const handleAnswer = async (value: string): Promise<void> => {
     answerQuestion(value)
     if (question !== null) {
       const correct = isAnswerCorrect(question.answer, value, question.type)
       setLastCorrect(correct)
-      // On NE charge pas la suivante ici : on passe d'abord en transition (tap/timer).
+      // DONT load the next question until the transition is finished
+      // otherwise the user would see the next question before the transition is finished
       setTransition({ correct, history: question.history })
       try {
         await submitAnswer(question.id, correct)
       } catch {
-        // La réponse reste enregistrée localement
+        // The answer is already stored locally
       }
     }
   }
 
-  // Fin de la transition : on charge d'abord la question suivante, PUIS on
-  // retire l'écran de transition. Sans cet ordre, l'ancienne question (et son
-  // panneau de réponse) réapparaîtrait l'espace d'un instant pendant le
-  // chargement réseau (effet de "flash" des boutons en bas de l'écran).
+  /* On the end of the transition
+   * we load the next question and remove the transition screen
+   */
   const handleNext = async (): Promise<void> => {
     await loadNext()
     setTransition(null)
   }
 
-  // Suppression confirmée : on ferme le dialog puis on supprime la question
-  // (soft delete côté serveur) et on enchaîne sur la suivante.
+  // Deleting confirmed : close the dialog then delete the question (soft delete)
   const handleDelete = (): void => {
     setDeleteConfirmOpen(false)
     deleteQuestion()
   }
 
-  // Verdict de la question précédente → couleur de l'anneau sur les bords de
-  // l'écran quand la nouvelle question s'affiche.
+  // Ring color on the edges of the screen when the new question is displayed
   const flash: 'success' | 'error' | null =
     lastCorrect === null ? null : lastCorrect ? 'success' : 'error'
 
-  // Pendant la transition, on n'affiche pas l'anneau (le verdict plein écran est
-  // déjà visible) ; il re-apparaît au bord de l'écran à l'arrivée de la question.
+  // During the transition, the ring is not displayed
   const showFlash = flash !== null && transition === null
 
+  // Find course name of the current question, if any
   const courseName = question
     ? courses.find((course) => course.id === question.courseId)?.name
     : undefined
 
+  // is the current question revealed (all sentences are visible)
   const revealed = visible >= sentences.length
 
   return (
@@ -98,10 +129,11 @@ function Session(): React.JSX.Element {
         onDetails={() => setDetailsOpen(true)}
         onFlag={setFlag}
         onDelete={() => setDeleteConfirmOpen(true)}
+        onEdit={() => setEditQuestionOpen(true)}
       />
 
-      {/* Anneau aux bords de l'écran, coloré par le verdict de la réponse
-          précédente ; rejoué à chaque nouvelle question (key = sessionKey). */}
+      {/* Ring on the edges of the screen, colored by the verdict of the previous answer
+          ; replayed at each new question (key = sessionKey). */}
       {showFlash && (
         <div key={sessionKey ?? 0} className={`flash-ring ${flash}`} aria-hidden="true" />
       )}
@@ -149,6 +181,8 @@ function Session(): React.JSX.Element {
         />
       )}
 
+
+
       {question !== null && (
         <DetailsMenu
           opened={detailsOpen}
@@ -180,11 +214,33 @@ function Session(): React.JSX.Element {
         onCancel={() => setDeleteConfirmOpen(false)}
         onConfirm={handleDelete}
       />
+
+      <EditQuestionModal
+        visible={editQuestionOpen}
+        question={question!}
+        onCancel={() => setEditQuestionOpen(false)}
+        onFadeComplete={(payload) => {
+          setEditQuestionOpen(false)
+          patchQuestion(payload)
+          setEditMessageOpen(true)
+        }}
+      />
+
+      {editMessageOpen && (
+        <FeedbackScreen
+          message="La question a bien été modifiée"
+          color="success"
+          autoAdvanceMs={800}
+          onNext={() => {
+            setEditMessageOpen(false)
+          }}
+        />
+      )}
     </div>
   )
 }
 
-/** Date au format français court (jj/mm/aaaa). */
+/** Date to French short format (jj/mm/aaaa). */
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString('fr-FR', {
     day: '2-digit',

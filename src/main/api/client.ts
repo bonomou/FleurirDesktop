@@ -130,6 +130,16 @@ export function updateQuestionFlag(
   return post<{ publicId: string }>('/question/update', { publicId, flagged })
 }
 
+/** Met à jour le contenu d'une question (question, source, history, answer,
+ *  courseId, flagged), identifiée par son publicId (uuid). Le serveur ignore
+ *  le champ `type` (non modifiable). */
+export function updateQuestion(
+  publicId: string,
+  input: Partial<QuestionInput> & { flagged?: boolean }
+): Promise<{ publicId: string }> {
+  return post<{ publicId: string }>('/question/update', { publicId, ...input })
+}
+
 /** Supprime (soft delete) une question, identifiée par son publicId (uuid).
  *  Le serveur est idempotent (déjà supprimée → ok). */
 export function deleteQuestion(publicId: string): Promise<void> {

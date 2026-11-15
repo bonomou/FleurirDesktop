@@ -1,4 +1,4 @@
-import type { QuestionType } from '../../../../shared/question-types'
+import type { QuestionType } from '../../../shared/question-types'
 
 /**
  * Teste si une réponse donnée est la bonne pour une question.

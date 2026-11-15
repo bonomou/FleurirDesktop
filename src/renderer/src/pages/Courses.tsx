@@ -14,6 +14,7 @@ import { useEffect, useState, useMemo, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { Course } from '../../../shared/types'
+import { Plus } from 'lucide-react'
 
 function Courses(): React.JSX.Element {
   /* ---------- States and references ---------- */
@@ -207,31 +208,38 @@ function Courses(): React.JSX.Element {
   Wrap-around
   */
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (
-      creating ||
-      (event.key !== 'ArrowDown' &&
-        event.key !== 'ArrowUp' &&
-        event.key !== 'ArrowRight' &&
-        event.key !== 'ArrowLeft')
-    )
-      return
+    const target = event.target as HTMLElement
+    const isTextField = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
+    const isSearchFocus = target === searchRef.current
+    if (isTextField && !(isSearchFocus && (event.key === 'ArrowDown' || event.key === 'ArrowUp')))
+      return // don't navigate when typing in an input
     event.preventDefault()
 
     const targets = [
       searchRef.current,
-      ...Array.from(listRef.current?.querySelectorAll('.course-card') ?? []),
-      buttonRef.current
+      ...Array.from(listRef.current?.querySelectorAll('.card') ?? [])
     ].filter((el): el is HTMLElement => el !== null)
 
     // If focus is on a button inside a card, navigation is from the current card
     let currentIndex = targets.indexOf(document.activeElement as HTMLElement)
     if (currentIndex === -1) {
-      const card = document.activeElement?.closest('.course-card')
+      const card = document.activeElement?.closest('.card')
       currentIndex = card ? targets.indexOf(card as HTMLElement) : -1
     }
     if (currentIndex === -1) return
 
-    const step = event.key === 'ArrowDown' ? 1 : -1
+    if (event.ctrlKey && event.key === 'n') {
+      startCreate()
+      return
+    }
+
+    if (event.ctrlKey && event.key === 'l') {
+      searchRef.current?.focus()
+      return
+    }
+
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    if (step === 0) return
     const nextIndex = (currentIndex + step + targets.length) % targets.length
     targets[nextIndex]?.focus()
   }
@@ -239,15 +247,20 @@ function Courses(): React.JSX.Element {
   /* ---------- Rendering ---------- */
   return (
     <div className="radial-bg page" onKeyDown={handleKeyDown}>
-      <input
-        ref={searchRef}
-        className="course-search"
-        type="text"
-        placeholder="Rechercher un cours"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-
+      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-3)' }}>
+        <input
+          ref={searchRef}
+          className="input"
+          type="text"
+          placeholder="Rechercher un cours"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          style={{ flex: 1 }}
+        />
+        <button type="button" ref={buttonRef} className="btn btn--fab" onClick={startCreate}>
+          <Plus size={50} />
+        </button>
+      </span>
       <div ref={listRef} className="course-list">
         {creating && <NewCourseCard onConfirm={handleCreate} onCancel={handleCancel} />}
         {loading ? (
@@ -255,7 +268,7 @@ function Courses(): React.JSX.Element {
         ) : courses.length === 0 ? (
           <p className="course-empty">{"Il n'y a pas encore de cours"}</p>
         ) : filtered.length === 0 ? (
-          <p>Aucun cours ne correspond à la recherche</p>
+          <p className="">Aucun cours ne correspond à la recherche</p>
         ) : (
           filtered.map((course, index) => (
             <CourseCard
@@ -278,10 +291,6 @@ function Courses(): React.JSX.Element {
           ))
         )}
       </div>
-
-      <button ref={buttonRef} className="btn btn--filled" onClick={startCreate}>
-        Nouveau cours
-      </button>
     </div>
   )
 }

@@ -392,7 +392,7 @@ dans les tests, soit on utilise `vi.useFakeTimers()`, soit on vérifie que
 ## Étape 7 — Vérification
 
 ```bash
-cd /home/bonomou/Code/FleurirDekstop
+cd /home/bonomou/Code/Fleurir/Dekstop
 npm run lint
 npx tsc --noEmit
 npx vitest run
