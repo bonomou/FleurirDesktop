@@ -10,6 +10,7 @@ interface CourseCardProps {
   onAdd?: () => void
   onDelete?: () => void
   onAddToList?: () => void
+  onEdit?: () => void
 }
 
 function CourseCard({
@@ -23,27 +24,100 @@ function CourseCard({
   inList
 }: CourseCardProps): React.JSX.Element {
   const [expanded, setExpanded] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   return (
-    <div ref={cardRef} tabIndex={0} className="course-card">
+    <div
+      ref={cardRef}
+      tabIndex={0}
+      className="card"
+      onKeyDown={(event) => {
+        if (editing) return
+        switch (event.key) {
+          case 'a':
+            onAdd?.()
+            break
+          case 'Enter':
+            onAdd?.()
+            break
+          case 'Delete':
+            if (questionCount === 0) onDelete?.()
+            break
+          case 'e':
+            event.preventDefault()
+            setEditing(true)
+            break
+          case 'h':
+            onAddToList?.()
+            break
+          case 'd':
+            setExpanded(!expanded)
+            break
+          default:
+            break
+        }
+      }}
+    >
       <div className="course-top">
-        <span className="course-name">{name}</span>
+        {editing ? (
+          <input
+            className="input card-primary-label"
+            type="text"
+            defaultValue={name}
+            autoFocus
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setEditing(false)
+                ;(event.currentTarget.closest('.course-card') as HTMLDivElement | null)?.focus()
+              }
+              event.stopPropagation()
+            }}
+            spellCheck={false}
+            onBlur={() => setEditing(false)}
+            style={{ outline: 'none' }}
+          ></input>
+        ) : (
+          <span className={'card-primary-label'}>{name}</span>
+        )}
         <div className="course-actions">
-          <button className="btn btn--icon btn--text" onClick={onAdd}>
-            <Plus size={16} />
-          </button>
-          <button
-            className={inList ? 'course-action-add-to-list' : ''}
-            title={inList ? 'Remove from list' : 'Add to list'}
-            onClick={onAddToList}
-          >
-            <Heart size={16} />
-          </button>
-          <button type="button">
-            <Pencil size={16} />
-          </button>
+          <span className="tooltip">
+            <button type="button" className="btn btn--icon course-actions-button" onClick={onAdd}>
+              <Plus size={16} />
+            </button>
+            <span className="tooltip-text">a</span>
+          </span>
+          <span className="tooltip">
+            <button
+              type="button"
+              className={
+                inList
+                  ? 'btn btn--icon course-actions-button course-in-list'
+                  : 'btn btn--icon course-actions-button'
+              }
+              title={inList ? 'Remove from list' : 'Add to list'}
+              onClick={onAddToList}
+            >
+              <Heart size={16} />
+            </button>
+            <span className="tooltip-text">h</span>
+          </span>
+          <span className="tooltip">
+            <button
+              type="button"
+              className="btn btn--icon course-actions-button"
+              onClick={() => setEditing(true)}
+            >
+              <Pencil size={16} />
+            </button>
+            <span className="tooltip-text">e</span>
+          </span>
           <button
             onClick={onDelete}
+            className={
+              questionCount > 0
+                ? 'btn btn--icon course-actions-button btn--unactived'
+                : 'btn btn--icon course-actions-button'
+            }
             disabled={questionCount > 0}
             title={
               questionCount > 0
@@ -53,9 +127,15 @@ function CourseCard({
           >
             <Trash2 size={16} />
           </button>
-          <button onClick={() => setExpanded(!expanded)}>
-            <ChevronDown size={16} className={expanded ? 'rotated' : ''} />
-          </button>
+          <span className="tooltip">
+            <button
+              className="btn btn--icon course-actions-button"
+              onClick={() => setExpanded(!expanded)}
+            >
+              <ChevronDown size={16} className={expanded ? 'rotated' : ''} />
+            </button>
+            <span className="tooltip-text">d</span>
+          </span>
         </div>
       </div>
       {expanded && (

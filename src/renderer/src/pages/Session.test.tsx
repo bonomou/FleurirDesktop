@@ -50,6 +50,7 @@ function mockSession(overrides: Partial<ReturnType<typeof useQuestion>> = {}): v
     reload: vi.fn(),
     loadNext: vi.fn(),
     setFlag: vi.fn(),
+    patchQuestion: vi.fn(),
     deleteQuestion: vi.fn(),
     ...overrides
   })
@@ -322,7 +323,7 @@ describe('Session', () => {
     expect(screen.queryByText((content) => content.includes('🌶'))).toBeNull()
   })
 
-  it('affiche le panneau de réponse seulement quand toute la question est révélée', () => {
+  it('masque le panneau de réponse tant que toute la question n’est pas révélée', () => {
     // Question de plusieurs phrases : la révélation démarre à 1 phrase visible.
     const multi = {
       ...QUESTION,
@@ -338,13 +339,21 @@ describe('Session', () => {
       </MemoryRouter>
     )
 
-    // Bouton « Vrai » (panneau de réponse) absent tant que tout n'est pas montré.
-    expect(screen.queryByRole('button', { name: 'Vrai' })).toBeNull()
+    // Tant que tout n'est pas montré, le panneau est présent dans le DOM mais
+    // masqué : il réserve sa place pour que le texte ne remonte pas ensuite.
+    // (La classe porte le masquage ; jsdom ne charge pas main.css, on ne peut
+    // donc pas tester la visibilité calculée, seulement la classe posée.)
+    const slot = (): Element | null => document.querySelector('.answer-slot')
+    expect(slot()?.className).toContain('is-hidden')
+
+    // Le bouton « Vrai » reste dans le DOM mais n'est pas atteignable.
+    expect(screen.getByRole('button', { name: 'Vrai', hidden: true })).toBeTruthy()
 
     // On révèle la phrase restante (touche Espace).
     fireEvent.keyDown(document.body, { code: 'Space' })
 
-    // Maintenant la question est entièrement révélée : le panneau apparaît.
+    // Maintenant la question est entièrement révélée : le panneau est visible.
+    expect(slot()?.className).not.toContain('is-hidden')
     expect(screen.getByRole('button', { name: 'Vrai' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Faux' })).toBeTruthy()
   })

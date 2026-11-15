@@ -46,6 +46,13 @@ export function updateQuestionFlag(
   return window.api.updateQuestionFlag(publicId, flagged)
 }
 
+export function updateQuestion(
+  publicId: string,
+  input: Partial<QuestionInput> & { flagged?: boolean }
+): Promise<{ publicId: string }> {
+  return window.api.updateQuestion(publicId, input)
+}
+
 export function deleteQuestion(publicId: string): Promise<void> {
   return window.api.deleteQuestion(publicId)
 }

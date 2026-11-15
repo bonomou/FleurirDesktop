@@ -18,6 +18,10 @@ declare global {
         correct: boolean
       ) => Promise<{ id: number; grade: number; askCount: number }>
       updateQuestionFlag: (publicId: string, flagged: boolean) => Promise<{ publicId: string }>
+      updateQuestion: (
+        publicId: string,
+        input: Partial<QuestionInput> & { flagged?: boolean }
+      ) => Promise<{ publicId: string }>
       deleteQuestion: (publicId: string) => Promise<void>
     }
   }

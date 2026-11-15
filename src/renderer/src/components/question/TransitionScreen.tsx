@@ -17,21 +17,14 @@ function randomAnimation(): Animation {
 }
 
 /**
- * Écran plein de transition entre deux questions (copié du mobile). S'affiche à
- * la place de la carte après une réponse :
- * - « Bon ! » (vert) si correct, « Raté... » (rouge) sinon ;
- * - le contexte de la question (question.history) en dessous UNIQUEMENT après
- *   une erreur, pour lecture ;
- * - slide-in aléatoire à l'apparition, slide-out inverse au passage à la
- *   question suivante ;
- * - bonne réponse : avance automatiquement après `autoAdvanceMs` ;
- * - erreur : pas de timer d'avance, un clic ou une touche du clavier (sauf
- *   Échap) fait passer à la question suivante (après le slide-out).
+ * Screen between two question
+ * - "Bon !" (green) if correct "Raté..." (red)
+ * - Context of the question (question.history) under only after an error
+ * - slide in and slide out, the direction is choosen randomly
+ * - good answer : slide-out automatically after autoAdvanceMs
  */
 const SLIDE_OUT_MS = 260
-// Durée minimale d'affichage avant qu'une saisie (clic/clavier) puisse déclencher
-// le slide-out. Évite que l'événement qui a validé la réponse ne soit réattrapé
-// ici comme une demande d'avance, ce qui ferait sortir l'écran instantanément.
+// Minimal time before the slide out
 const MIN_STAY_MS = 200
 
 function TransitionScreen({
@@ -47,24 +40,23 @@ function TransitionScreen({
 }): React.JSX.Element {
   const [animation] = useState(randomAnimation())
   const [exiting, setExiting] = useState(false)
-  // vrai seulement après MIN_STAY_MS : tant que faux, les clics/touches sont
-  // ignorés pour l'avance.
+  // True only after MIN_STAY_MS
   const [ready, setReady] = useState(false)
 
-  // L'écran reste au moins MIN_STAY_MS avant d'accepter une avance manuelle.
+  // The screen gets at minimum for MIN_STAY_MS
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), MIN_STAY_MS)
     return () => clearTimeout(timer)
   }, [])
 
-  // Déclenche le slide-out à la fin de l'auto-avance.
+  // Runs the slide-out after the auto-advance
   useEffect(() => {
     if (autoAdvanceMs === undefined) return
     const timer = setTimeout(() => setExiting(true), autoAdvanceMs)
     return () => clearTimeout(timer)
   }, [autoAdvanceMs])
 
-  // Après le slide-out, passe à la question suivante.
+  // After the slide-out, go to next question
   useEffect(() => {
     if (!exiting) return
     const timer = setTimeout(onNext, SLIDE_OUT_MS)
@@ -75,7 +67,7 @@ function TransitionScreen({
     if (ready && !exiting) setExiting(true)
   }, [ready, exiting])
 
-  // Touche du clavier (sauf Échap) → avance à la question suivante.
+  // On keyboard (except Escape) -> go to next question
   useEffect(() => {
     if (correct) return
     const handler = (e: KeyboardEvent): void => {

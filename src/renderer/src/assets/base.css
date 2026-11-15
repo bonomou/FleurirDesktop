@@ -12,7 +12,7 @@
 
 /* ==========================================================================
    Système de couleurs Material 3
-   Deux seeds : vert sapin #0f3d2e (Primary) et orange #d2691e (Tertiary).
+   Deux seeds : vert sapin #0f3d2e (Primary).
    Palettes tonales générées avec @material/material-color-utilities.
    ========================================================================== */
 
@@ -30,19 +30,6 @@
   --green-90: #beedd7;
   --green-95: #ccfbe5;
   --green-100: #ffffff;
-
-  --orange-0: #000000;
-  --orange-10: #321200;
-  --orange-20: #532200;
-  --orange-30: #763400;
-  --orange-40: #9a4600;
-  --orange-50: #be5a0c;
-  --orange-60: #df7328;
-  --orange-70: #ff8d43;
-  --orange-80: #ffb68d;
-  --orange-90: #ffdbc9;
-  --orange-95: #ffede5;
-  --orange-100: #ffffff;
 }
 
 /* Rôles sémantiques Material 3 — schéma sombre (défaut) */
@@ -51,14 +38,10 @@
   --md-sys-color-on-primary: var(--green-20);
   --md-sys-color-primary-container: var(--green-30);
   --md-sys-color-on-primary-container: var(--green-90);
-  --md-sys-color-secondary: var(--green-80);
-  --md-sys-color-on-secondary: var(--green-20);
-  --md-sys-color-secondary-container: var(--green-30);
-  --md-sys-color-on-secondary-container: var(--green-90);
-  --md-sys-color-tertiary: var(--orange-80);
-  --md-sys-color-on-tertiary: var(--orange-20);
-  --md-sys-color-tertiary-container: var(--orange-30);
-  --md-sys-color-on-tertiary-container: var(--orange-90);
+  --md-sys-color-secondary: var(--green-60);
+  --md-sys-color-on-secondary: var(--green-10);
+  --md-sys-color-secondary-container: var(--green-20);
+  --md-sys-color-on-secondary-container: var(--green-80);
   --md-sys-color-error: #ffb4ab;
   --md-sys-color-on-error: #690005;
   --md-sys-color-background: var(--green-10);
@@ -73,13 +56,12 @@
   --color-danger: #ff6b6b;
   --color-danger-soft: rgba(255, 107, 107, 0.08);
   --color-success: #6bcf7f;
-  --color-marked: #ffa726;
-  --color-marked-soft: rgba(255, 167, 38, 0.15);
   --surface-hover: rgba(255, 255, 255, 0.08);
 
   /* Texte sur background */
   --text-bg: var(--green-95);
-  --text-bg-strong: var(--orange-50);
+  --text-bg-strong: var(--green-100);
+  --text-bg-mute: var(--green-70);
 
   /* Gradient radial de la page session + accueil (copié du mobile) */
   --radial-center: #12503a;
@@ -97,10 +79,6 @@
   --md-sys-color-on-secondary: var(--green-100);
   --md-sys-color-secondary-container: var(--green-90);
   --md-sys-color-on-secondary-container: var(--green-10);
-  --md-sys-color-tertiary: var(--orange-40);
-  --md-sys-color-on-tertiary: var(--orange-100);
-  --md-sys-color-tertiary-container: var(--orange-90);
-  --md-sys-color-on-tertiary-container: var(--orange-10);
   --md-sys-color-error: #ba1a1a;
   --md-sys-color-on-error: #ffffff;
   --md-sys-color-background: var(--green-95);
@@ -122,6 +100,7 @@
   /* Texte sur background */
   --text-bg: var(--green-10);
   --text-bg-strong: var(--green-0);
+  --text-bg-mute: var(--green-40);
 
   /* Gradient radial de la page session + accueil (équivalent du sombre) :
      partie la plus brillante en BAS, haut assourdi ; couleurs un poil moins
@@ -149,6 +128,7 @@
 :root {
   --radius-sm: 6px; /* petits éléments, boutons, champs */
   --radius-md: 8px; /* cartes */
+  --radius-lg: 16px; /* fab button */
 }
 
 /* ==========================================================================
@@ -164,9 +144,7 @@
   --font-size-only: 40px; /* seul texte sur la page */
 }
 
-/* ==========================================================================
-   Spacing
-   ========================================================================== */
+/* ---------- spacing ---------- */
   
 :root {
   --spacing-1: 4px;
@@ -175,11 +153,10 @@
   --spacing-4: 16px;
   --spacing-5: 20px;
   --spacing-6: 24px;
+  --spacing-9: 36px;
 }
 
-/* ==========================================================================
-   Buttons
-   ========================================================================== */
+/* ---------- Buttons ---------- */
   
 .btn { 
   display: inline-flex;
@@ -191,8 +168,14 @@
   border-radius: var(--radius-sm);
   font-size: var(--font-size-base);
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
+  outline: none;
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.btn:focus {
+  transform: scale(1.05);
 }
 
 /* Filled button - primary button (colored background) */
@@ -203,7 +186,8 @@
 }
 
 .btn--filled:hover {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary), var(--md-sys-color-on-primary));
+  color: color-mix(in srgb, var(--md-sys-color-on-primary), var(--md-sys-color-background));
+  transform: scale(1.1);
 }
 
 /* Outlined - secondary button */
@@ -216,6 +200,7 @@
 
 .btn--outlined:hover {
   background-color: var(--surface-hover);
+  transform: scale(1.1);
 }
 
 /* Text - tertiary button */
@@ -243,13 +228,140 @@
 .btn--icon {
   width: 32px;
   height: 32px;
-  padding: 0; /* écrase le padding de .btn */
+  padding: 0;
 }
 
 .btn--icon:hover {
   transform: none;
 }
-   
+
+.btn--unactived {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.btn--fab {
+  color: var(--md-sys-color-on-primary-container);
+  background-color: var(--md-sys-color-primary-container);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.btn--fab:hover {
+  transform: scale(1.1);
+  color: var(--md-sys-color-on-primary);
+  background-color: var(--md-sys-color-primary);
+}
+
+/* ---------- Inputs and TextArea ---------- */
+
+.input {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-lg);
+  color: var(--md-sys-color-on-surface);
+  background-color: transparent;
+  outline: 1px solid var(--md-sys-color-outline);
+  margin: var(--spacing-2);
+  transition: transform 0.2s ease;
+}
+
+.input::placeholder {
+  color: var(--text-bg-mute);
+}
+
+.input:focus {
+  color: var(--text-bg-strong);
+  outline: 2px solid var(--md-sys-color-primary);
+}
+
+/* ---------- Tooltip ---------- */
+
+.tooltip {
+  position: relative;
+  cursor: pointer;
+}
+
+.tooltip-text {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--md-sys-color-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: var(--spacing-2);
+  visibility: hidden;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+  white-space: nowrap;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.tooltip:hover .tooltip-text,
+.tooltip:focus-within .tooltip-text {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Card ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3) var(--spacing-5);
+  margin-bottom: var(--spacing-2);
+  margin-left: var(--spacing-3);
+  width: 98%;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+  --actions-ink: var(--md-sys-color-on-surface);
+
+  background: radial-gradient(
+    ellipse 90% 70% at 50% -5%,
+    color-mix(in srgb, var(--radial-center), var(--md-sys-color-surface) 0%) 0%,
+    color-mix(in srgb, var(--radial-mid), var(--md-sys-color-surface) 90%) 50%,
+    color-mix(in srgb, var(--radial-edge), var(--md-sys-color-surface) 90%) 100%
+  );
+  background-attachment: fixed;
+  background-size: 100vw 100vh;  
+  background-position: 50% 0;  
+  background-repeat: no-repeat;
+}
+
+.card:hover {
+  background: color-mix(in srgb, var(--md-sys-color-surface), var(--md-sys-color-secondary));
+  color: var(--text-bg-strong);
+  transform: scale(1.01);
+  --actions-ink: var(--text-bg-strong);
+}
+
+.card:focus {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  --actions-ink: var(--md-sys-color-on-primary);
+}
+
+.card-primary-label {
+  font-size: var(--font-size-lg);
+}
+
+.card-secondary-label {
+  font-size: var(--font-size-md);
+}
+
+.card-subtext {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--font-size-sm);
+}
+
 /* ==========================================================================
    Ancien système conservé, remappé sur les rôles M3 (rétrocompatibilité)
    ========================================================================== */

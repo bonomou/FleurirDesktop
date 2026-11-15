@@ -6,6 +6,7 @@ import {
   createQuestion as requestCreateQuestion,
   fetchNextQuestion,
   updateQuestionFlag as requestUpdateQuestionFlag,
+  updateQuestion as requestUpdateQuestion,
   addCourseToList as requestAddCourseToList,
   deleteQuestion as requestDeleteQuestion,
   answerQuestion as requestAnswerQuestion,
@@ -57,6 +58,13 @@ export function updateQuestionFlag(
   flagged: boolean
 ): Promise<{ publicId: string }> {
   return requestUpdateQuestionFlag(publicId, flagged)
+}
+
+export function updateQuestion(
+  publicId: string,
+  input: Partial<QuestionInput> & { flagged?: boolean }
+): Promise<{ publicId: string }> {
+  return requestUpdateQuestion(publicId, input)
 }
 
 export function deleteQuestion(publicId: string): Promise<void> {

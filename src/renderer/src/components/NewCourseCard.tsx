@@ -35,10 +35,20 @@ function NewCourseCard({ onConfirm, onCancel }: NewCourseCardProps): React.JSX.E
           }}
         />
         <div className="course-actions">
-          <button onClick={confirm} title="Valider">
+          <button
+            type="button"
+            className="btn btn--icon course-actions-button"
+            onClick={confirm}
+            title="Valider"
+          >
             <Check size={16} />
           </button>
-          <button onClick={onCancel} title="Annuler">
+          <button
+            type="button"
+            className="btn btn--icon course-actions-button"
+            onClick={onCancel}
+            title="Annuler"
+          >
             <X size={16} />
           </button>
         </div>

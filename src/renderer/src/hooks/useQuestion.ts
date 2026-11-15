@@ -35,6 +35,7 @@ export function useQuestion(): {
   reload: () => void
   loadNext: () => Promise<void>
   setFlag: () => void
+  patchQuestion: (patch: Partial<QuestionItem>) => void
   deleteQuestion: () => void
 } {
   const [question, setQuestion] = useState<QuestionItem | null>(null)
@@ -109,6 +110,15 @@ export function useQuestion(): {
   // Supprime la question courante (soft delete côté serveur) PUIS charge la
   // suivante. On attend la suppression avant de tirer comme sur le mobile :
   // l'algo exclut déjà les questions supprimées (deleted_at IS NULL).
+  /** Met à jour la question courante en mémoire (après une édition réussie),
+   *  sans en tirer une nouvelle. */
+  const patchQuestion = useCallback((patch: Partial<QuestionItem>): void => {
+    setQuestion((current) => (current === null ? current : { ...current, ...patch }))
+  }, [])
+
+  // Supprime la question courante (soft delete côté serveur) PUIS charge la
+  // suivante. On attend la suppression avant de tirer comme sur le mobile :
+  // l'algo exclut déjà les questions supprimées (deleted_at IS NULL).
   const deleteQuestion = useCallback((): void => {
     const publicId = questionRef.current?.publicId
     if (publicId === undefined) return
@@ -131,6 +141,7 @@ export function useQuestion(): {
     reload,
     loadNext,
     setFlag,
+    patchQuestion,
     deleteQuestion
   }
 }

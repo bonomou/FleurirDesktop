@@ -8,6 +8,7 @@ import {
   addCourseToList,
   answerQuestion,
   updateQuestionFlag,
+  updateQuestion,
   deleteQuestion,
   getReviewConfig,
   updateReviewConfig
@@ -30,6 +31,9 @@ export function registerIpcHandlers(): void {
   )
   ipcMain.handle('api:updateQuestionFlag', (_event, publicId: string, flagged: boolean) =>
     updateQuestionFlag(publicId, flagged)
+  )
+  ipcMain.handle('api:updateQuestion', (_event, publicId: string, input: Partial<QuestionInput> & { flagged?: boolean }) =>
+    updateQuestion(publicId, input)
   )
   ipcMain.handle('api:deleteQuestion', (_event, publicId: string) => deleteQuestion(publicId))
 }

@@ -16,6 +16,8 @@ const api = {
   addCourseToList: (courseId?: number) => ipcRenderer.invoke('api:addCourseToList', courseId),
   updateQuestionFlag: (publicId: string, flagged: boolean) =>
     ipcRenderer.invoke('api:updateQuestionFlag', publicId, flagged),
+  updateQuestion: (publicId: string, input: Partial<QuestionInput> & { flagged?: boolean }) =>
+    ipcRenderer.invoke('api:updateQuestion', publicId, input),
   deleteQuestion: (publicId: string) => ipcRenderer.invoke('api:deleteQuestion', publicId)
 }
 

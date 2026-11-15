@@ -41,11 +41,14 @@ function createWindow(): void {
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
-    }
+    },
+    // remove the default titlebar
+    titleBarStyle: 'hidden'
   })
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
+    mainWindow.title
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {

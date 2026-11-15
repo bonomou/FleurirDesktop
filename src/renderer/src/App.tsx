@@ -9,6 +9,7 @@ import NavBar from './components/NavBar'
 import NewQuestion from './pages/NewQuestion'
 
 const PAGES = ['/', '/courses', '/statistics', '/settings', '/new-question']
+const SHORTCUT_PAGES = ['/session', '/courses', '/statistics', '/settings', '/new-question']
 
 function App(): React.JSX.Element {
   const navigate = useNavigate()
@@ -21,7 +22,8 @@ function App(): React.JSX.Element {
       // session dans ce cas.
       const overlayOpen =
         document.querySelector('.details-overlay') !== null ||
-        document.querySelector('.delete-overlay') !== null
+        document.querySelector('.delete-overlay') !== null ||
+        document.querySelector('.edit-overlay') !== null
 
       if (event.key === 'Escape' && location.pathname === '/session' && !overlayOpen) {
         event.preventDefault()
@@ -30,9 +32,9 @@ function App(): React.JSX.Element {
       }
 
       const directIndex = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(event.code)
-      if (event.ctrlKey && directIndex !== -1) {
+      if (event.altKey && directIndex !== -1) {
         event.preventDefault()
-        navigate(PAGES[directIndex])
+        navigate(SHORTCUT_PAGES[directIndex])
         return
       }
       if (event.ctrlKey && event.code === 'Tab') {
