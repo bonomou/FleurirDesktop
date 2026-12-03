@@ -2,12 +2,31 @@ export type ThemeMode = 'dark' | 'light'
 
 const STORAGE_KEY = 'fleurir.desktop.theme'
 
-/** Thème persisté, 'dark' par défaut (le CSS de base est le sombre). */
+const THEME_EVENT = 'fleurir:theme-changed'
+
+function notifyThemeChanged(): void {
+  window.dispatchEvent(new Event(THEME_EVENT))
+}
+
+export function setTheme(theme: ThemeMode): void {
+  applyTheme(theme)
+  storeTheme(theme)
+  notifyThemeChanged()
+}
+
 export function getStoredTheme(): ThemeMode {
   return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'
 }
 
-/** Applique le thème sur <html> (data-theme='light' ; dark = pas d'attribut). */
+export function subscribeTheme(listener: () => void): () => void {
+  window.addEventListener(THEME_EVENT, listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    window.removeEventListener(THEME_EVENT, listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
 export function applyTheme(theme: ThemeMode): void {
   if (theme === 'light') {
     document.documentElement.dataset.theme = 'light'
@@ -16,14 +35,16 @@ export function applyTheme(theme: ThemeMode): void {
   }
 }
 
-/** Applique le thème persisté et le renvoie (utilisé au boot, avant le rendu). */
 export function applyStoredTheme(): ThemeMode {
   const theme = getStoredTheme()
   applyTheme(theme)
   return theme
 }
 
-/** Persiste le thème choisi. */
 export function storeTheme(theme: ThemeMode): void {
   localStorage.setItem(STORAGE_KEY, theme)
+}
+
+export function changeTheme(): void {
+  setTheme(getStoredTheme() === 'light' ? 'dark' : 'light')
 }

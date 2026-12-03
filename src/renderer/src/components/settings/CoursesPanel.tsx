@@ -1,32 +1,28 @@
-import { getCourses, getReviewConfig, updateReviewConfig } from '@renderer/services/api'
+import { getCourses } from '@renderer/services/api'
 import type { Course } from '../../../../shared/types'
 import { useEffect, useState } from 'react'
+import { patchReviewConfig } from '@renderer/lib/reviewConfig'
+import { useReviewConfig } from '@renderer/hooks/useReviewConfig'
 
 export function CoursesPanel(): React.JSX.Element {
-  const [useList, setUseList] = useState(false)
+  const config = useReviewConfig()
   const [courses, setCourses] = useState<Course[]>([])
 
   useEffect(() => {
-    let cancelled = false
-    Promise.all([getReviewConfig(), getCourses()])
-      .then(([config, fetchedCourses]) => {
-        if (cancelled) return
-        setUseList(config.useList)
-        setCourses(fetchedCourses)
+    getCourses()
+      .then(setCourses)
+      .catch((error) => {
+        console.error('Error loading courses', error)
       })
-      .catch((error) => console.error('Error loading settings data', error))
-    return () => {
-      cancelled = true
-    }
   }, [])
 
+  const useList = config?.useList ?? false
   const hasCoursesInList = courses.some((c) => c.inList)
   const switchDisabled = !hasCoursesInList && !useList
 
   const handleToggleList = async (checked: boolean): Promise<void> => {
     try {
-      await updateReviewConfig({ useList: checked })
-      setUseList(checked)
+      await patchReviewConfig({ useList: checked })
     } catch (error) {
       console.error('Error updating useList', error)
     }

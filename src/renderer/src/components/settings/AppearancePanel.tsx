@@ -1,15 +1,8 @@
-import { useState } from 'react'
-import { applyTheme, getStoredTheme, storeTheme } from '../../lib/theme'
+import { useSyncExternalStore } from 'react'
+import { getStoredTheme, changeTheme, subscribeTheme } from '../../lib/theme'
 
 export function AppearancePanel(): React.JSX.Element {
-  const [light, setLight] = useState<boolean>(() => getStoredTheme() === 'light')
-
-  const toggleTheme = (): void => {
-    const next = !light
-    setLight(next)
-    applyTheme(next ? 'light' : 'dark')
-    storeTheme(next ? 'light' : 'dark')
-  }
+  const light = useSyncExternalStore(subscribeTheme, getStoredTheme, () => 'dark') === 'light'
 
   return (
     <div className="settings-section">
@@ -24,7 +17,7 @@ export function AppearancePanel(): React.JSX.Element {
           id="theme-light-toggle"
           type="checkbox"
           checked={light}
-          onChange={toggleTheme}
+          onChange={() => changeTheme()}
         />
       </div>
     </div>

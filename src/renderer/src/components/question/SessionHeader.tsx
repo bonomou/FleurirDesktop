@@ -69,7 +69,7 @@ function SessionHeader({
         </button>
         <button
           type="button"
-          className={`btn btn--icon btn--text`}
+          className={`btn btn--icon btn--text${flagged ? ' session-action-flagged' : ''}`}
           title={flagged ? 'Démarquer' : 'Marquer'}
           aria-pressed={flagged}
           onClick={onFlag}

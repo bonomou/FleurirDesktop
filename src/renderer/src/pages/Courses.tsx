@@ -7,17 +7,20 @@ import {
   deleteCourse,
   createCourse,
   addCourseToList,
-  getReviewConfig,
-  updateReviewConfig
+  editCourse
 } from '@renderer/services/api'
+import { useReviewConfig } from '@renderer/hooks/useReviewConfig'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { Course } from '../../../shared/types'
 import { Plus } from 'lucide-react'
+import { patchReviewConfig } from '@renderer/lib/reviewConfig'
 
 function Courses(): React.JSX.Element {
   /* ---------- States and references ---------- */
+
+  type CourseListFilter = 'all' | 'inList' | 'notInList'
 
   // courses : loaded from the server
   const [courses, setCourses] = useState<Course[]>([])
@@ -30,6 +33,9 @@ function Courses(): React.JSX.Element {
 
   // creating : true when "New card" is open
   const [creating, setCreating] = useState(false)
+
+  // filter : filter courses by list
+  const [filter, setFilter] = useState<CourseListFilter>('all')
 
   // searchRef : focus, keyboard navigation
   const searchRef = useRef<HTMLInputElement>(null)
@@ -45,15 +51,29 @@ function Courses(): React.JSX.Element {
 
   const navigate = useNavigate()
 
+  const config = useReviewConfig()
+
+  const FILTER_OPTIONS: Array<{ value: CourseListFilter; label: string }> = [
+    { value: 'all', label: 'Tous' },
+    { value: 'inList', label: 'Liste' },
+    { value: 'notInList', label: 'Hors liste' }
+  ]
+
   /* ---------- Derivated data ---------- */
 
   /* useMemo : filtered is reruned only when courses or search changed
   Warning : need to be declared before handlers use them*/
-  const filtered = useMemo(
-    () =>
-      courses.filter((course) => course.name.toLowerCase().includes(search.trim().toLowerCase())),
-    [courses, search]
-  )
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return courses.filter((course) => {
+      const matchesSearch = course.name.toLowerCase().includes(q)
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'inList' && course.inList) ||
+        (filter === 'notInList' && !course.inList)
+      return matchesSearch && matchesFilter
+    })
+  }, [courses, search, filter])
 
   /* ---------- Effects ---------- */
 
@@ -133,9 +153,8 @@ function Courses(): React.JSX.Element {
       const updated = await getCourses()
       setCourses(updated)
       // If the last course on the list in removed, the setting 'useList' is removed
-      if (wasInList && !updated.some((course) => course.inList)) {
-        const config = await getReviewConfig()
-        if (config.useList) await updateReviewConfig({ useList: false })
+      if (wasInList && config?.useList && !updated.some((course) => course.inList)) {
+        await patchReviewConfig({ useList: false })
       }
     } catch (error) {
       console.error('Impossible to add course to list', error)
@@ -144,6 +163,16 @@ function Courses(): React.JSX.Element {
 
   const handleAddQuestion = (courseId: number): void => {
     navigate(`/new-question?course=${courseId}`)
+  }
+
+  const handleEditCourse = async (lastName: string, newName: string): Promise<void> => {
+    try {
+      await editCourse(lastName, newName)
+      const updated = await getCourses()
+      setCourses(updated)
+    } catch (error) {
+      console.error('Impossible to edit course', error)
+    }
   }
 
   // Close 'New course card'
@@ -248,6 +277,26 @@ function Courses(): React.JSX.Element {
   return (
     <div className="radial-bg page" onKeyDown={handleKeyDown}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-3)' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--spacing-1)',
+            background: 'var(--md-sys-color-surface-variant)',
+            padding: 'var(--spacing-1)',
+            borderRadius: 'var(--spacing-3)'
+          }}
+        >
+          {FILTER_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              className={`btn btn-sm ${filter === option.value ? 'btn--filled' : 'btn--text'}`}
+              onClick={() => setFilter(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
         <input
           ref={searchRef}
           className="input"
@@ -286,6 +335,7 @@ function Courses(): React.JSX.Element {
               onDelete={() => handleDelete(course.id)}
               onAdd={() => handleAddQuestion(course.id)}
               onAddToList={() => handleAddToList(course.id)}
+              onEdit={(newName) => handleEditCourse(course.name, newName)}
               inList={course.inList}
             />
           ))

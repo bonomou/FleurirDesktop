@@ -29,7 +29,9 @@ describe('NewQuestion', () => {
       </MemoryRouter>
     )
 
-    await user.click(screen.getByRole('button', { name: 'Vrai' }))
+    // Le type est un combobox : choisir « Vrai » déclenche la soumission automatique.
+    await user.click(screen.getByDisplayValue('Choisir un type'))
+    await user.click(screen.getByRole('option', { name: 'Vrai' }))
 
     // Chaque champ fautif affiche son message sous le champ (field-error).
     expect(screen.getAllByText('Choisissez un cours')).toHaveLength(1)
@@ -50,8 +52,10 @@ describe('NewQuestion', () => {
 
     await user.type(screen.getByLabelText(/Question :/), 'Le ciel est bleu')
     await user.type(screen.getByLabelText(/Source :/), 'Livret')
-    await user.click(screen.getByRole('button', { name: 'Vrai' }))
+    await user.click(screen.getByDisplayValue('Choisir un type'))
+    await user.click(screen.getByRole('option', { name: 'Vrai' }))
 
+    expect(await screen.findByText('Question enregistrée')).toBeTruthy()
     expect(api.createQuestion).toHaveBeenCalledWith({
       courseId: 1,
       question: 'Le ciel est bleu',
@@ -60,7 +64,6 @@ describe('NewQuestion', () => {
       answer: 'True',
       history: 'Vrai'
     })
-    expect(await screen.findByText('Question enregistrée')).toBeTruthy()
   })
 
   it('filtre et sélectionne un cours dans le combobox', async () => {

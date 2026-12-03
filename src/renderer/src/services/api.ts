@@ -16,6 +16,10 @@ export function addCourseToList(courseId: number): Promise<void> {
   return window.api.addCourseToList(courseId)
 }
 
+export function editCourse(lastName: string, newName: string): Promise<void> {
+  return window.api.editCourse(lastName, newName)
+}
+
 export function deleteCourse(id: number): Promise<{ id: number }> {
   return window.api.deleteCourse(id)
 }

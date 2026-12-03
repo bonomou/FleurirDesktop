@@ -761,6 +761,14 @@ nav {
   margin-left: 8px;
 }
 
+.session-action-flagged {
+  color: var(--color-marked);
+}
+
+.session-action-flagged:hover {
+  background-color: var(--color-marked-soft);
+}
+
 .session-action-delete {
   color: var(--color-danger);
 }

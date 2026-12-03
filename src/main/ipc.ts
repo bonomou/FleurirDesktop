@@ -11,7 +11,8 @@ import {
   updateQuestion,
   deleteQuestion,
   getReviewConfig,
-  updateReviewConfig
+  updateReviewConfig,
+  editCourse
 } from './api'
 import type { QuestionInput, ReviewConfig } from '../shared/types'
 
@@ -20,6 +21,9 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('api:addCourseToList', (_event, courseId: number) => addCourseToList(courseId))
   ipcMain.handle('api:createCourse', (_event, name: string) => createCourse(name))
   ipcMain.handle('api:deleteCourse', (_event, id: number) => deleteCourse(id))
+  ipcMain.handle('api:editCourse', (_event, lastName: string, newName: string) =>
+    editCourse(lastName, newName)
+  )
   ipcMain.handle('api:createQuestion', (_event, input: QuestionInput) => createQuestion(input))
   ipcMain.handle('api:getNextQuestion', (_event, courseId?: number) => getNextQuestion(courseId))
   ipcMain.handle('api:getReviewConfig', () => getReviewConfig())
@@ -32,8 +36,10 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('api:updateQuestionFlag', (_event, publicId: string, flagged: boolean) =>
     updateQuestionFlag(publicId, flagged)
   )
-  ipcMain.handle('api:updateQuestion', (_event, publicId: string, input: Partial<QuestionInput> & { flagged?: boolean }) =>
-    updateQuestion(publicId, input)
+  ipcMain.handle(
+    'api:updateQuestion',
+    (_event, publicId: string, input: Partial<QuestionInput> & { flagged?: boolean }) =>
+      updateQuestion(publicId, input)
   )
   ipcMain.handle('api:deleteQuestion', (_event, publicId: string) => deleteQuestion(publicId))
 }

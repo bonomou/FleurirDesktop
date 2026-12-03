@@ -10,6 +10,7 @@ import {
   addCourseToList as requestAddCourseToList,
   deleteQuestion as requestDeleteQuestion,
   answerQuestion as requestAnswerQuestion,
+  editCourse as requestEditCourse,
   fetchReviewConfig,
   updateReviewConfig as requestUpdateReviewConfig
 } from './client'
@@ -28,6 +29,10 @@ export function addCourseToList(courseId: number): Promise<void> {
 
 export function deleteCourse(id: number): Promise<{ id: number }> {
   return requestDeleteCourse(id)
+}
+
+export function editCourse(lastName: string, newName: string): Promise<void> {
+  return requestEditCourse(lastName, newName)
 }
 
 export function getReviewConfig(): Promise<ReviewConfig> {

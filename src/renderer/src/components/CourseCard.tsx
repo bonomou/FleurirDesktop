@@ -10,7 +10,7 @@ interface CourseCardProps {
   onAdd?: () => void
   onDelete?: () => void
   onAddToList?: () => void
-  onEdit?: () => void
+  onEdit?: (newName: string) => void
 }
 
 function CourseCard({
@@ -21,6 +21,7 @@ function CourseCard({
   onAdd,
   onDelete,
   onAddToList,
+  onEdit,
   inList
 }: CourseCardProps): React.JSX.Element {
   const [expanded, setExpanded] = useState(false)
@@ -68,7 +69,11 @@ function CourseCard({
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setEditing(false)
-                ;(event.currentTarget.closest('.course-card') as HTMLDivElement | null)?.focus()
+                ;(event.currentTarget.closest('.card') as HTMLDivElement | null)?.focus()
+              }
+              if (event.key === 'Enter') {
+                setEditing(false)
+                onEdit?.((event.target as HTMLInputElement).value)
               }
               event.stopPropagation()
             }}

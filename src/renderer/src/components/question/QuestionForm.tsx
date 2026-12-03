@@ -162,6 +162,7 @@ function CourseCombobox({
         ref={inputRef}
         type="text"
         role="combobox"
+        aria-label="Cours :"
         autoComplete="off"
         placeholder="Choisir un cours"
         value={value}
@@ -584,6 +585,7 @@ function QuestionForm({
           <input
             className="input"
             id="source"
+            aria-label="Source :"
             placeholder="Source"
             ref={sourceRef}
             value={source}
@@ -602,6 +604,7 @@ function QuestionForm({
             ref={questionRef}
             rows={5}
             autoFocus
+            aria-label="Question :"
             value={question}
             {...fieldAria('question', errors.question)}
             onChange={(event) => {

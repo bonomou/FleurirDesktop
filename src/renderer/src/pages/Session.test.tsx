@@ -72,20 +72,25 @@ describe('Session', () => {
     expect(screen.getByTestId('session-root').className).toContain('radial-bg')
   })
 
-  it("n'affiche AUCUN compteur numérique (barre de progression seule)", () => {
+  it('affiche le compteur uniquement au survol de la barre de progression', () => {
     render(
       <MemoryRouter>
         <Session />
       </MemoryRouter>
     )
-    // Les compteurs « 3 / 10 » et « 2 / 3 » ne doivent plus exister.
-    expect(screen.queryByText('3 / 10')).toBeNull()
-    expect(screen.queryByText('2 / 3')).toBeNull()
-    // La barre de progression est bien là (role progressbar).
-    expect(screen.getByRole('progressbar')).toBeTruthy()
+
+    const label = screen.getByText('3 / 10')
+    expect(label.className).toContain('hidden')
+
+    const progressBar = screen.getByRole('progressbar')
+    fireEvent.mouseEnter(progressBar.parentElement!)
+    expect(label.className).not.toContain('hidden')
+
+    fireEvent.mouseLeave(progressBar.parentElement!)
+    expect(label.className).toContain('hidden')
   })
 
-  it('rend 4 boutons : Détails, Flag et Supprimer actifs, Modifier désactivé', () => {
+  it('rend 4 boutons actifs : Détails, Flag, Modifier, Supprimer', () => {
     render(
       <MemoryRouter>
         <Session />
@@ -98,7 +103,7 @@ describe('Session', () => {
     const del = screen.getByTitle('Supprimer') as HTMLButtonElement
     expect(del.disabled).toBe(false)
 
-    expect((screen.getByTitle('Modifier') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTitle('Modifier') as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('bascule le flag quand on clique sur Marquer/Démarquer (bouton orange quand plein)', () => {

@@ -114,6 +114,10 @@ export function createQuestion(input: QuestionInput): Promise<{ id: number }> {
   return post<{ id: number }>('/question/create', input)
 }
 
+export function editCourse(lastName: string, newName: string): Promise<void> {
+  return patch<void>('/course/updateName', { lastName, newName })
+}
+
 /** Prochaine question (tirage côté serveur) + stats du jour ; question null
  *  quand il n'y en a aucune. */
 export function fetchNextQuestion(courseId?: number): Promise<NextQuestion> {

@@ -13,6 +13,7 @@ declare global {
       getReviewConfig: () => Promise<ReviewConfig>
       updateReviewConfig: (patch: Partial<ReviewConfig>) => Promise<ReviewConfig>
       addCourseToList: (courseId?: number) => Promise<void>
+      editCourse: (lastName: string, newName: string) => Promise<void>
       answerQuestion: (
         questionId: number,
         correct: boolean

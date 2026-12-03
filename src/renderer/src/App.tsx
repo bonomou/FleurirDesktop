@@ -7,6 +7,8 @@ import Statistics from './pages/Statistics'
 import Settings from './pages/Settings'
 import NavBar from './components/NavBar'
 import NewQuestion from './pages/NewQuestion'
+import { changeTheme } from './lib/theme'
+import { toggleUseList } from './lib/reviewConfig'
 
 const PAGES = ['/', '/courses', '/statistics', '/settings', '/new-question']
 const SHORTCUT_PAGES = ['/session', '/courses', '/statistics', '/settings', '/new-question']
@@ -17,9 +19,7 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      // Si un menu/dialog est ouvert (Détails, confirmation de suppression), on
-      // laisse son propre gestionnaire Échap le fermer : on ne quitte pas la
-      // session dans ce cas.
+      // If a menu or a dialog is open, it has its own Escape key handler
       const overlayOpen =
         document.querySelector('.details-overlay') !== null ||
         document.querySelector('.delete-overlay') !== null ||
@@ -31,6 +31,21 @@ function App(): React.JSX.Element {
         return
       }
 
+      /* -- Settings shortcuts --- */
+
+      // Dark or light mode
+      if (event.ctrlKey && event.key === 'm') {
+        event.preventDefault()
+        changeTheme()
+      }
+
+      // Questions in list of courses or not
+      if (event.ctrlKey && event.key === 'k') {
+        event.preventDefault()
+        toggleUseList()
+      }
+
+      // Navigation shortcuts
       const directIndex = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(event.code)
       if (event.altKey && directIndex !== -1) {
         event.preventDefault()

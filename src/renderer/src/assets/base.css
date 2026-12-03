@@ -56,6 +56,8 @@
   --color-danger: #ff6b6b;
   --color-danger-soft: rgba(255, 107, 107, 0.08);
   --color-success: #6bcf7f;
+  --color-marked: #ffa726;
+  --color-marked-soft: rgba(255, 167, 38, 0.15);
   --surface-hover: rgba(255, 255, 255, 0.08);
 
   /* Texte sur background */
@@ -136,6 +138,7 @@
    ========================================================================== */
 
 :root {
+  --font-size-xs: 10px; /* très petits textes */
   --font-size-sm: 12px; /* petits textes, labels */
   --font-size-base: 14px; /* corps de textes */
   --font-size-md: 16px; /* sous-titres */
@@ -172,6 +175,13 @@
   cursor: pointer;
   outline: none;
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.btn-sm {
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-1);
+  font-weight: 400;
+  font-size: var(--font-size-sm);
 }
 
 .btn:focus {

@@ -1,3 +1,4 @@
+import MascotToggle from '@renderer/components/MascotToggle'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -15,7 +16,8 @@ function Home(): React.JSX.Element {
 
   return (
     <div className="radial-bg page">
-      <div className="home-center">
+      <div className="home-center" style={{ flexDirection: 'column', display: 'flex' }}>
+        <MascotToggle />
         <button className="btn btn--text home-start-btn" onClick={() => navigate('/session')}>
           Questions !
         </button>
